@@ -39,7 +39,10 @@ async function main() {
         endDate: args.end,
         outputDir: args.output || "reports/",
         title: args.title || "Annual Report",
-        version: args.version
+        version: args.version,
+        qaStatus: args["qa-status"],
+        clientApproval: args["client-approval"],
+        releaseDate: args["release-date"]
       };
 
       await generateReleaseNotes(options);

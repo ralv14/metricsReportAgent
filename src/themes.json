@@ -1,0 +1,60 @@
+{
+  "themes": [
+    {
+      "id": "cloud-reliability",
+      "name": "Cloud reliability",
+      "priority": 1,
+      "labels": ["cloud", "reliability"],
+      "keywords": ["Cloud Watch", "MQTT", "Lambda", "NullReference", "WSS", "WebSocket", "GetSites", "signature"],
+      "types": ["bug", "other"],
+      "description": "Sync, authentication, request signing and connection fixes.",
+      "show_when_empty": false
+    },
+    {
+      "id": "dx-connectivity",
+      "name": "DX connectivity",
+      "priority": 2,
+      "labels": ["dx-network"],
+      "keywords": ["Network Mode"],
+      "types": ["other", "feature"],
+      "description": "Network mode for DX controllers.",
+      "show_when_empty": false
+    },
+    {
+      "id": "dx-scenes",
+      "name": "DX scenes",
+      "priority": 3,
+      "labels": ["dx", "scenes"],
+      "keywords": ["scene", "facepack", "Meridian", "DX/"],
+      "types": ["bug", "feature", "improvement"],
+      "description": "Restricted scene protection, facepack sync, time display.",
+      "show_when_empty": false
+    },
+    {
+      "id": "controllers-sites",
+      "name": "Controllers & sites",
+      "priority": 4,
+      "labels": ["controllers", "sites"],
+      "keywords": ["controller", "site", "account", "orphan"],
+      "types": ["bug"],
+      "description": "Controller deletion, site assignment, account switching.",
+      "show_when_empty": false
+    },
+    {
+      "id": "ux-voice",
+      "name": "User experience & voice",
+      "priority": 5,
+      "labels": ["ux", "voice", "ui", "ui enhancement"],
+      "keywords": ["GO TO MY SITES", "sorting", "loading", "keypad", "What's New", "Alexa"],
+      "types": ["feature", "improvement", "other"],
+      "description": "Navigation, usability and voice commands.",
+      "show_when_empty": false
+    }
+  ],
+  "fallback_theme": {
+    "id": "needs-review",
+    "name": "Needs review"
+  },
+  "auto_suggest_new_themes": true,
+  "min_tickets_for_suggestion": 2
+}

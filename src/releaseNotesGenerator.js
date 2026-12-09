@@ -5,6 +5,10 @@ import inquirer from "inquirer";
 import dotenv from "dotenv";
 import axios from "axios";
 import { generateProfessionalReport } from "./professionalReportGenerator.js";
+import { buildExecutiveReport } from "./executiveReport.js";
+import { fileURLToPath } from "url";
+
+const SRC_DIR = path.dirname(fileURLToPath(import.meta.url));
 
 dotenv.config();
 
@@ -78,7 +82,7 @@ async function getBoardLists(boardId) {
 async function getListCards(listId) {
   try {
     const response = await axios.get(
-      `https://api.trello.com/1/lists/${listId}/cards?key=${TRELLO_API_KEY}&token=${TRELLO_TOKEN}&fields=id,name,desc,labels,dateLastActivity,idLabels,created&labelFields=all`
+      `https://api.trello.com/1/lists/${listId}/cards?key=${TRELLO_API_KEY}&token=${TRELLO_TOKEN}&fields=id,name,desc,labels,dateLastActivity,idLabels,created,shortLink&labelFields=all`
     );
 
     let cards = response.data;
@@ -1194,6 +1198,99 @@ function getStatusLabel(columnName) {
  *   - outputDir: output directory (optional, defaults to "reports/")
  *   - title: report title (optional, defaults to "Annual Report")
  */
+/**
+ * Map a Trello card to the executive report ticket shape (RELEASE_REPORT_AGENT.md section 1).
+ * Type and severity use the same rules as the other reports; nothing is guessed.
+ */
+function cardToExecutiveTicket(card) {
+  const column = (card.columnName || "").toLowerCase();
+  const status = column.includes("done") ? "done"
+    : column.includes("ready to release") ? "ready"
+    : column.includes("test in progress") ? "testing"
+    : "pending"; // Ready to test
+
+  const groups = groupCardsByLabels([card]);
+  const typeByGroup = { "Bug Fixes": "bug", "New Features": "feature", "Improvements": "improvement" };
+  const groupName = Object.keys(groups).find((g) => groups[g].length > 0);
+  const type = typeByGroup[groupName] || "other";
+
+  const normalizeSeverity = (s) => s[0].toUpperCase() + s.slice(1).toLowerCase();
+  // Severity can come from a Trello label (preferred) or a [Severity] tag in the card title.
+  const labelSev = (card.labels || [])
+    .map((l) => (l.name || "").match(/\b(Critical|High|Medium|Low)\b/i))
+    .find(Boolean);
+  const titleSev = card.name.match(/\[(Critical|High|Medium|Low)\]/i);
+  const severity = labelSev ? normalizeSeverity(labelSev[1])
+    : titleSev ? normalizeSeverity(titleSev[1])
+    : null;
+
+  const prdMatch = card.name.match(/^(PRD-\d+)/i);
+  return {
+    id: prdMatch ? prdMatch[1].toUpperCase() : (card.shortLink || null),
+    title: card.name,
+    type,
+    severity,
+    status,
+    labels: (card.labels || []).map((l) => l.name).filter(Boolean),
+    platforms: [],
+  };
+}
+
+/**
+ * Executive release report for one version (CI only).
+ * Version, QA status and client approval come from the workflow inputs.
+ */
+async function generateExecutiveReportCI(lists, board, options, outputDir) {
+  if (!options.version) {
+    throw new Error("Executive report requires --version");
+  }
+  if (!options.qaStatus || !options.clientApproval) {
+    throw new Error("Executive report requires --qa-status and --client-approval");
+  }
+
+  console.log(chalk.yellow("Fetching cards by version..."));
+  const { cardsByVersion } = await getCardsByVersion(lists);
+  const cards = cardsByVersion[options.version];
+  if (!cards) {
+    const available = Object.keys(cardsByVersion).sort((a, b) => compareVersions(b, a));
+    throw new Error(`Version "${options.version}" not found. Available versions: ${available.join(", ")}`);
+  }
+
+  const input = {
+    version: options.version,
+    program: board.name,
+    report_date: new Date().toISOString().split("T")[0],
+    qa_status: options.qaStatus,
+    client_approval: options.clientApproval,
+    release_date: options.releaseDate || null,
+    owner: "Product Owner",
+    tickets: cards.map(cardToExecutiveTicket),
+  };
+
+  const themes = JSON.parse(fs.readFileSync(path.join(SRC_DIR, "themes.json"), "utf8"));
+  const { model, html, filename } = buildExecutiveReport(input, themes);
+
+  const dir = path.join(process.cwd(), outputDir);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, filename), html);
+
+  // Section 2.2.3: proposals are written for human review and never activated.
+  const proposalsPath = path.join(SRC_DIR, "themes.proposed.json");
+  if (!model.proposals.length) {
+    fs.rmSync(proposalsPath, { force: true }); // never leave a stale proposal list behind
+  }
+  if (model.proposals.length) {
+    fs.writeFileSync(
+      path.join(SRC_DIR, "themes.proposed.json"),
+      JSON.stringify({ proposals: model.proposals }, null, 2)
+    );
+  }
+
+  console.log(`File: ${path.join(outputDir, filename)}`);
+  console.log(`Tickets: ${model.counts.total}`);
+  console.log(`Status: ${model.status}`);
+}
+
 async function generateReleaseNotes(options) {
   // Determine if running in CI mode
   const isCIMode = !!options;
@@ -1407,6 +1504,11 @@ async function generateReleaseNotes(options) {
     let filteredDoneCards = [];
     let filteredReadyCards = [];
     let filteredTestInProgressCards = [];
+
+    if (reportType === "executive") {
+      await generateExecutiveReportCI(lists, selectedBoard, options, outputDir);
+      return;
+    }
 
     if (reportType === "release-version" || reportType === "release-version-breakdown") {
       console.log(chalk.yellow("Fetching cards by version..."));

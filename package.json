@@ -13,7 +13,8 @@
     "report:bugs": "node src/main.js --type bugs-by-product --output reports/",
     "report:dx-bugs": "node src/main.js --type bugs-dx-only --output reports/",
     "report:version": "node src/main.js --type release-version --output reports/",
-    "report:version-breakdown": "node src/main.js --type release-version-breakdown --output reports/"
+    "report:version-breakdown": "node src/main.js --type release-version-breakdown --output reports/",
+    "report:executive": "node src/main.js --type executive --output reports/"
   },
   "keywords": [],
   "author": "",

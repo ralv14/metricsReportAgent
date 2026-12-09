@@ -16,6 +16,7 @@ on:
           - Luxor DX Bugs Report
           - Release Version Report
           - Release Version Breakdown
+          - Executive Report
       start_date:
         description: "[Date Range Report ONLY] Start date in YYYY-MM-DD format"
         required: false
@@ -25,7 +26,27 @@ on:
         required: false
         type: string
       version:
-        description: "[Release Version Report ONLY] Release version (e.g., 4.6.29)"
+        description: "[Release Version Report and Executive Report ONLY] Release version (e.g., 4.6.29)"
+        required: false
+        type: string
+      qa_status:
+        description: "[Executive Report ONLY] QA status"
+        required: false
+        type: choice
+        options:
+          - pending
+          - approved
+          - failed
+      client_approval:
+        description: "[Executive Report ONLY] Client approval status"
+        required: false
+        type: choice
+        options:
+          - pending
+          - approved
+          - rejected
+      release_date:
+        description: "[Executive Report ONLY] Release date in YYYY-MM-DD format (optional)"
         required: false
         type: string
       report_title:
@@ -66,6 +87,7 @@ jobs:
             "Luxor DX Bugs Report") echo "type=bugs-dx-only" >> $GITHUB_OUTPUT ;;
             "Release Version Report") echo "type=release-version" >> $GITHUB_OUTPUT ;;
             "Release Version Breakdown") echo "type=release-version-breakdown" >> $GITHUB_OUTPUT ;;
+            "Executive Report") echo "type=executive" >> $GITHUB_OUTPUT ;;
             *) echo "❌ Unknown report type: ${{ inputs.report_type }}" && exit 1 ;;
           esac
 
@@ -77,6 +99,13 @@ jobs:
             if [ -z "${{ inputs.start_date }}" ] || [ -z "${{ inputs.end_date }}" ]; then
               echo "❌ ERROR: Date Range Report requires BOTH start_date and end_date"
               echo "   Format: YYYY-MM-DD (e.g., 2024-01-01)"
+              exit 1
+            fi
+          fi
+
+          if [ "$REPORT_TYPE" = "executive" ]; then
+            if [ -z "${{ inputs.version }}" ] || [ -z "${{ inputs.qa_status }}" ] || [ -z "${{ inputs.client_approval }}" ]; then
+              echo "❌ ERROR: Executive Report requires version, qa_status and client_approval"
               exit 1
             fi
           fi
@@ -99,7 +128,10 @@ jobs:
             ${{ inputs.start_date && format('--start {0}', inputs.start_date) || '' }} \
             ${{ inputs.end_date && format('--end {0}', inputs.end_date) || '' }} \
             ${{ inputs.report_title && format('--title "{0}"', inputs.report_title) || '' }} \
-            ${{ inputs.version && format('--version {0}', inputs.version) || '' }}
+            ${{ inputs.version && format('--version {0}', inputs.version) || '' }} \
+            ${{ inputs.qa_status && format('--qa-status {0}', inputs.qa_status) || '' }} \
+            ${{ inputs.client_approval && format('--client-approval {0}', inputs.client_approval) || '' }} \
+            ${{ inputs.release_date && format('--release-date {0}', inputs.release_date) || '' }}
 
       - name: Upload report artifacts
         if: success()
