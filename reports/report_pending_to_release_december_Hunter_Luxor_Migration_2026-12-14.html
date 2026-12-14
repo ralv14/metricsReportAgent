@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pending to Release December - Hunter Luxor Migration</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --body: #F1F0EC;
+    --surface: #FFFEFC;
+    --surface-2: #F7F6F2;
+    --border: #E4E1D8;
+    --text: #0b1f3a;
+    --muted: #6b7280;
+    --faint: #9ca3af;
+    --track: #E7E5DF;
+  }
+  body { font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--body); color:var(--text); font-size:14px; min-height:100vh; }
+  .mono { font-family: Consolas, "SFMono-Regular", Menlo, monospace; font-size:12.5px; }
+  header { background:#0b1f3a; color:#cbd5e1; padding:28px 36px 24px; border-bottom:1px solid #15294a; }
+  header .top { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; flex-wrap:wrap; max-width:1400px; margin:0 auto; }
+  header h1 { font-size:22px; font-weight:600; color:#fff; letter-spacing:.2px; }
+  header .sub { margin-top:4px; color:#8ea3c2; font-size:13px; }
+  header .meta { text-align:right; font-size:12px; color:#8ea3c2; line-height:1.6; }
+  header .meta b { color:#e2e8f0; font-weight:600; }
+  .live { display:inline-block; width:8px; height:8px; border-radius:50%; background:#22c55e; margin-right:6px; }
+  main { padding:24px 36px 40px; max-width:1400px; margin:0 auto; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:20px; }
+  .kpi { background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--c); border-radius:8px; padding:16px 18px; box-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .kpi .label { font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); }
+  .kpi .value { font-size:28px; font-weight:700; margin-top:6px; color:var(--text); font-variant-numeric:tabular-nums; }
+  .kpi .hint { font-size:12px; color:var(--faint); margin-top:2px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:20px; }
+  .panel { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:18px 20px; box-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .panel h2 { font-size:13px; text-transform:uppercase; letter-spacing:.8px; color:var(--text); margin-bottom:14px; display:flex; justify-content:space-between; }
+  .panel h2 span { color:var(--faint); font-weight:500; text-transform:none; letter-spacing:0; }
+  .donut-wrap { display:flex; align-items:center; gap:22px; }
+  .donut { width:150px; height:150px; border-radius:50%; position:relative; flex:0 0 150px; }
+  .donut::after { content:""; position:absolute; inset:28px; background:var(--surface); border-radius:50%; }
+  .donut-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:1; }
+  .donut-center b { font-size:26px; color:var(--text); }
+  .donut-center small { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; }
+  .legend { flex:1; min-width:0; }
+  .legend-row { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed var(--border); }
+  .legend-row:last-child { border-bottom:none; }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:3px; flex:0 0 9px; }
+  .legend-label { flex:1; }
+  .legend-value { font-variant-numeric:tabular-nums; font-weight:600; }
+  .legend-value small { color:var(--faint); font-weight:500; margin-left:4px; }
+  .bar-row { margin-bottom:12px; }
+  .bar-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; }
+  .bar-count { font-weight:700; font-variant-numeric:tabular-nums; }
+  .bar-track { height:8px; background:var(--track); border-radius:999px; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:999px; }
+  .cat-tag { display:inline-block; color:#fff; font-size:11px; font-weight:600; padding:3px 9px; border-radius:8px; white-space:nowrap; }
+  .table-panel { padding:0; overflow:hidden; }
+  .table-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:16px 20px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+  .table-head h2 { font-size:13px; text-transform:uppercase; letter-spacing:.8px; color:var(--text); }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chip { border:1px solid #D6D2C6; background:var(--surface); border-radius:999px; padding:5px 12px; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; color:#374151; font-family:inherit; }
+  .chip span { font-weight:700; color:var(--text); }
+  .chip.active { background:#0b1f3a; border-color:#0b1f3a; color:#fff; }
+  .chip.active span { color:#fff; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.7px; color:var(--muted); background:var(--surface-2); padding:10px 16px; border-bottom:1px solid var(--border); }
+  td { padding:11px 16px; border-bottom:1px solid #EFECE5; vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tfoot.print-gap { display:none; }
+  tr:hover td { background:var(--surface-2); }
+  td a { color:var(--text); text-decoration:none; }
+  td a:hover { text-decoration:underline; }
+  .status-pill { display:inline-block; font-size:11px; font-weight:600; padding:3px 10px; border:1px solid; border-radius:999px; white-space:nowrap; background:transparent; }
+  .tag-soon { font-size:10px; background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:6px; margin-left:4px; }
+  .empty { color:var(--faint); text-align:center; padding:18px; }
+  footer { text-align:center; color:var(--faint); font-size:11px; padding:0 0 24px; }
+  /* Print: zero page margin hides the browser's date/title header and URL/page-number footer.
+     Spacing is moved onto the body so the content keeps its margins. */
+  @page { size: auto; margin: 0; }
+  @media print {
+    body { -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:10mm; }
+    header { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    /* Print-only table look: visible grid lines, repeating header, rows kept whole across pages. */
+    .table-panel { overflow:visible; }
+    thead { display:table-header-group; }
+    /* Space above the repeated column headings (top of each new page) and below the table
+       on each page (repeating tfoot gap), so pages are visually separated. */
+    thead th { padding-top:12mm; border-top:none; }
+    tfoot.print-gap { display:table-footer-group; }
+    tfoot.print-gap td { border:none; border-left:1px solid #D6D2C6; border-right:1px solid #D6D2C6; height:12mm; padding:0; }
+    tfoot.print-gap td:last-child { border-right:1px solid #D6D2C6; }
+    table { border:1px solid #D6D2C6; }
+    th { border-bottom:2px solid #D6D2C6; border-right:1px solid #D6D2C6; }
+    td { border-bottom:1px solid #D6D2C6; border-right:1px solid #E4E1D8; }
+    th:last-child, td:last-child { border-right:none; }
+    tr:last-child td { border-bottom:1px solid #D6D2C6; }
+    tr { break-inside:avoid; page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div>
+      <h1>Pending to Release December</h1>
+      <div class="sub">Hunter Luxor Migration &middot; Pending work across Ready to Release, Code Review and testing</div>
+    </div>
+    <div class="meta">
+      <div><span class="live"></span><b>15</b> pending items</div>
+      <div>Snapshot: <b>Dec 14, 2026</b></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="kpis">
+    <div class="kpi" style="--c:#0b1f3a"><div class="label">Total pending</div><div class="value">15</div><div class="hint">across 4 columns</div></div>
+    <div class="kpi" style="--c:#f59e0b"><div class="label">Ready to Release</div><div class="value">7</div><div class="hint">without "Release Soon" tag</div></div>
+    <div class="kpi" style="--c:#8b5cf6"><div class="label">In development</div><div class="value">4</div><div class="hint">In progress</div></div>
+    <div class="kpi" style="--c:#10b981"><div class="label">In review</div><div class="value">3</div><div class="hint">Code Review</div></div>
+    <div class="kpi" style="--c:#0ea5e9"><div class="label">In testing</div><div class="value">1</div><div class="hint">Ready to test + Test in Progress</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="panel">
+      <h2>Status distribution <span>15 items</span></h2>
+      <div class="donut-wrap">
+        <div class="donut" style="background:conic-gradient(#f59e0b 0.00% 46.67%, #8b5cf6 46.67% 73.33%, #10b981 73.33% 93.33%, #f97316 93.33% 100.00%)">
+          <div class="donut-center"><b>15</b><small>pending</small></div>
+        </div>
+        <div class="legend">
+        <div class="legend-row">
+          <span class="dot" style="background:#f59e0b"></span>
+          <span class="legend-label">Ready to Release</span>
+          <span class="legend-value">7 <small>47%</small></span>
+        </div>
+        <div class="legend-row">
+          <span class="dot" style="background:#8b5cf6"></span>
+          <span class="legend-label">In progress</span>
+          <span class="legend-value">4 <small>27%</small></span>
+        </div>
+        <div class="legend-row">
+          <span class="dot" style="background:#10b981"></span>
+          <span class="legend-label">Code Review</span>
+          <span class="legend-value">3 <small>20%</small></span>
+        </div>
+        <div class="legend-row">
+          <span class="dot" style="background:#f97316"></span>
+          <span class="legend-label">Ready to test</span>
+          <span class="legend-value">1 <small>7%</small></span>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Work categories <span>4 categories</span></h2>
+      
+        <div class="bar-row">
+          <div class="bar-head"><span class="cat-tag" style="background:#64748b">Other</span><span class="bar-count">7</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:#64748b"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span class="cat-tag" style="background:#3b82f6">New Features</span><span class="bar-count">3</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:42.9%;background:#3b82f6"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span class="cat-tag" style="background:#14b8a6">Improvements</span><span class="bar-count">3</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:42.9%;background:#14b8a6"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-head"><span class="cat-tag" style="background:#ef4444">Bugs</span><span class="bar-count">2</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:28.6%;background:#ef4444"></div></div>
+        </div>
+    </div>
+  </section>
+
+  <section class="panel table-panel">
+    <div class="table-head">
+      <h2>Pending items</h2>
+      <div class="chips"><button class="chip active" data-filter="all">All <span>15</span></button><button class="chip" data-filter="Ready to Release"><span class="dot" style="background:#f59e0b"></span>Ready to Release <span>7</span></button><button class="chip" data-filter="In progress"><span class="dot" style="background:#8b5cf6"></span>In progress <span>4</span></button><button class="chip" data-filter="Code Review"><span class="dot" style="background:#10b981"></span>Code Review <span>3</span></button><button class="chip" data-filter="Ready to test"><span class="dot" style="background:#f97316"></span>Ready to test <span>1</span></button></div>
+    </div>
+    <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr><th>Ticket</th><th>Category</th><th>Status</th></tr>
+      </thead>
+      <tfoot class="print-gap">
+        <tr><td colspan="3"></td></tr>
+      </tfoot>
+      <tbody id="rows">
+        <tr data-status="Ready to Release">
+          <td>Assign Lights / Update Edit Assignments screen.</td>
+          <td><span class="cat-tag" style="background:#64748b">Other</span></td>
+          <td><span class="status-pill" style="color:#f59e0b;border-color:#f59e0b">Ready to Release</span></td>
+        </tr>
+        <tr data-status="Ready to Release">
+          <td>Update LumaKey Firmware</td>
+          <td><span class="cat-tag" style="background:#3b82f6">New Features</span></td>
+          <td><span class="status-pill" style="color:#f59e0b;border-color:#f59e0b">Ready to Release</span></td>
+        </tr>
+        <tr data-status="Ready to Release">
+          <td>Provisioning through Direct Connect mode</td>
+          <td><span class="cat-tag" style="background:#64748b">Other</span></td>
+          <td><span class="status-pill" style="color:#f59e0b;border-color:#f59e0b">Ready to Release</span></td>
+        </tr>
+        <tr data-status="Ready to Release">
+          <td>Match Assign Lights toggle and headers to Groups/Areas design - Requested by James</td>
+          <td><span class="cat-tag" style="background:#14b8a6">Improvements</span></td>
+          <td><span class="status-pill" style="color:#f59e0b;border-color:#f59e0b">Ready to Release</span></td>
+        </tr>
+        <tr data-status="Ready to Release">
+          <td>[Both][High] Changes to group assignment are not saved and revert to the previous group</td>
+          <td><span class="cat-tag" style="background:#ef4444">Bugs</span></td>
+          <td><span class="status-pill" style="color:#f59e0b;border-color:#f59e0b">Ready to Release</span></td>
+        </tr>
+        <tr data-status="Ready to Release">
+          <td>Add a Fixture Information screen.</td>
+          <td><span class="cat-tag" style="background:#3b82f6">New Features</span></td>
+          <td><span class="status-pill" style="color:#f59e0b;border-color:#f59e0b">Ready to Release</span></td>
+        </tr>
+        <tr data-status="Ready to Release">
+          <td>Lamps are still been assign by the BT device even in the Edit Assignment screen</td>
+          <td><span class="cat-tag" style="background:#ef4444">Bugs</span></td>
+          <td><span class="status-pill" style="color:#f59e0b;border-color:#f59e0b">Ready to Release</span></td>
+        </tr>
+        <tr data-status="Ready to test">
+          <td>Notification for High controller load or overload for chassis Load Status</td>
+          <td><span class="cat-tag" style="background:#64748b">Other</span></td>
+          <td><span class="status-pill" style="color:#f97316;border-color:#f97316">Ready to test</span></td>
+        </tr>
+        <tr data-status="Code Review">
+          <td>Replace generic technical cloud errors with clear, actionable user notifications and recovery paths</td>
+          <td><span class="cat-tag" style="background:#64748b">Other</span></td>
+          <td><span class="status-pill" style="color:#10b981;border-color:#10b981">Code Review</span></td>
+        </tr>
+        <tr data-status="Code Review">
+          <td>Cloud Watch MQTT response timeout 25s UnobservedTaskException</td>
+          <td><span class="cat-tag" style="background:#64748b">Other</span></td>
+          <td><span class="status-pill" style="color:#10b981;border-color:#10b981">Code Review</span></td>
+        </tr>
+        <tr data-status="Code Review">
+          <td>Stop the Zeroconf UDP receive cancel from logging as Critical on Android</td>
+          <td><span class="cat-tag" style="background:#64748b">Other</span></td>
+          <td><span class="status-pill" style="color:#10b981;border-color:#10b981">Code Review</span></td>
+        </tr>
+        <tr data-status="In progress">
+          <td>Single-Layer Zoning &amp; Scenes Dashboard</td>
+          <td><span class="cat-tag" style="background:#3b82f6">New Features</span></td>
+          <td><span class="status-pill" style="color:#8b5cf6;border-color:#8b5cf6">In progress</span></td>
+        </tr>
+        <tr data-status="In progress">
+          <td>Visual Differentiation for Group Type</td>
+          <td><span class="cat-tag" style="background:#14b8a6">Improvements</span></td>
+          <td><span class="status-pill" style="color:#8b5cf6;border-color:#8b5cf6">In progress</span></td>
+        </tr>
+        <tr data-status="In progress">
+          <td>Show friendly error message on controller connection loss (HttpRequestException leaks to UI)</td>
+          <td><span class="cat-tag" style="background:#64748b">Other</span></td>
+          <td><span class="status-pill" style="color:#8b5cf6;border-color:#8b5cf6">In progress</span></td>
+        </tr>
+        <tr data-status="In progress">
+          <td>Alexa support for DX controllers (scenes, zones, brightness and schedule)</td>
+          <td><span class="cat-tag" style="background:#14b8a6">Improvements</span></td>
+          <td><span class="status-pill" style="color:#8b5cf6;border-color:#8b5cf6">In progress</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+
+
+<script>
+  (function () {
+    var chips = document.querySelectorAll('.chip');
+    var rows = document.querySelectorAll('#rows tr[data-status]');
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        chips.forEach(function (c) { c.classList.remove('active'); });
+        chip.classList.add('active');
+        var f = chip.getAttribute('data-filter');
+        rows.forEach(function (r) {
+          r.style.display = (f === 'all' || r.getAttribute('data-status') === f) ? '' : 'none';
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
