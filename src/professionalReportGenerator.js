@@ -624,6 +624,10 @@ function renderCombinedItems(groupedDoneCards, groupedReadyCards, groupedTestInP
         badge = '<span style="background-color: #e8f4f8; color: #0369a1; padding: 2px 6px; border-radius: 6px; font-size: 10px; margin-right: 6px;">test in progress</span>';
       } else if (card.source === "Ready to test") {
         badge = '<span style="background-color: #fce4d6; color: #c65911; padding: 2px 6px; border-radius: 6px; font-size: 10px; margin-right: 6px;">ready to test</span>';
+      } else if (card.source === "In progress") {
+        badge = '<span style="background-color: #f3e8ff; color: #6b21a8; padding: 2px 6px; border-radius: 6px; font-size: 10px; margin-right: 6px;">in progress</span>';
+      } else if (card.source === "Code Review") {
+        badge = '<span style="background-color: #e6f4ea; color: #1e7e34; padding: 2px 6px; border-radius: 6px; font-size: 10px; margin-right: 6px;">code review</span>';
       } else if (reportType !== "bugs-dx-only") {
         // Only show pending badge for non-DX reports
         const hasReleaseSoonTag = card.labels && card.labels.some(l => l.name.toLowerCase().includes("release soon"));
