@@ -3,9 +3,6 @@
  * Self-contained (inline CSS + small vanilla JS filter), no external assets.
  */
 
-// Heading shown on the dashboard and in the browser tab.
-const PAGE_TITLE = "Tickets pending to Release";
-
 // Status = the Trello column a pending card currently sits in.
 const STATUS_META = {
   "Ready to Release": { color: "#f59e0b", short: "Ready to Release" },
@@ -147,7 +144,7 @@ function generatePendingReleaseDashboardHTML(cards, groupedByCategory, reportTit
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${esc(PAGE_TITLE)} - ${esc(boardName)}</title>
+<title>${esc(reportTitle)} - ${esc(boardName)}</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   :root {
@@ -246,7 +243,7 @@ function generatePendingReleaseDashboardHTML(cards, groupedByCategory, reportTit
 <header>
   <div class="top">
     <div>
-      <h1>${esc(PAGE_TITLE)}</h1>
+      <h1>${esc(reportTitle)}</h1>
       <div class="sub">${esc(boardName)} &middot; Pending work across Ready to Release, Code Review and testing</div>
     </div>
     <div class="meta">
