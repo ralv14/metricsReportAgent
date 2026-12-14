@@ -146,7 +146,7 @@ jobs:
         run: |
           git config user.name "Report Agent Bot"
           git config user.email "report-agent@github.com"
-          git add reports/
+          git add -f reports/
           git commit -m "📊 report: ${{ inputs.report_type }} (run #${{ github.run_number }})" || echo "No changes to commit"
           git push
 
