@@ -5,6 +5,7 @@ import inquirer from "inquirer";
 import dotenv from "dotenv";
 import axios from "axios";
 import { generateProfessionalReport } from "./professionalReportGenerator.js";
+import { generatePendingReleaseDashboardHTML } from "./pendingReleaseDashboard.js";
 import { buildExecutiveReport } from "./executiveReport.js";
 import { fileURLToPath } from "url";
 
@@ -1651,7 +1652,30 @@ async function generateReleaseNotes(options) {
         card.movedToDoneDate = movedDate;
       }
       filteredReadyCards = filteredReady;
-      console.log(chalk.green(`✅ Found ${filteredReadyCards.length} cards pending release\n`));
+      console.log(chalk.green(`✅ Found ${filteredReadyCards.length} cards pending release`));
+
+      // Also include cards from In progress, Code Review, Ready to test and Test in progress
+      const pendingExtraColumns = [
+        { list: lists.find(l => l.name.trim().toLowerCase() === "in progress"), source: "In progress" },
+        { list: lists.find(l => l.name.toLowerCase().includes("code review")), source: "Code Review" },
+        { list: readyToTestList, source: "Ready to test" },
+        { list: testInProgressList, source: "Test in Progress" },
+      ];
+      for (const { list, source } of pendingExtraColumns) {
+        if (!list) {
+          console.log(chalk.yellow(`⚠️  No '${source}' column found, skipping`));
+          continue;
+        }
+        console.log(chalk.yellow(`Fetching cards from ${list.name} column...`));
+        const columnCards = await getListCards(list.id);
+        for (const card of columnCards) {
+          card.movedToDoneDate = await getCardMovedToColumnDate(card.id, list.name);
+          card.source = source;
+        }
+        filteredReadyCards.push(...columnCards);
+        console.log(chalk.green(`✅ Found ${columnCards.length} cards in ${list.name}`));
+      }
+      console.log(chalk.green(`✅ Total pending to release: ${filteredReadyCards.length}\n`));
     } else if (reportType === "bugs-by-product") {
       console.log(chalk.yellow("Fetching cards from Ready to Release column..."));
       const readyCards = await getListCards(readyToReleaseList.id);
@@ -1748,7 +1772,9 @@ async function generateReleaseNotes(options) {
 
     // Step 7: Generate HTML
     console.log(chalk.yellow("Generating Report HTML..."));
-    const html = generateProfessionalReport(groupedDoneCards, groupedReadyCards, groupedTestInProgressCards, reportTitle, selectedBoard.name, startDateStr, endDateStr, reportType);
+    const html = reportType === "pending-release"
+      ? generatePendingReleaseDashboardHTML(filteredReadyCards, groupedReadyCards, reportTitle, selectedBoard.name, startDateStr, endDateStr)
+      : generateProfessionalReport(groupedDoneCards, groupedReadyCards, groupedTestInProgressCards, reportTitle, selectedBoard.name, startDateStr, endDateStr, reportType);
 
     // Step 8: Save file
     const timestamp = new Date().toISOString().split("T")[0];
